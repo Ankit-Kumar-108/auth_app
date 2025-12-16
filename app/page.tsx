@@ -1,114 +1,184 @@
-"use client"
+"use client";
 import axios from "axios";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
 export default function Home() {
+  const router = useRouter();
+  const [data, setData] = useState({ id: "", username: "" });
+  const [loading, setLoading] = useState(true);
 
-  const router = useRouter()
-  const [data, setData] = useState({ id: "", username: "" })
+  // 1. Auto-fetch user data
+  useEffect(() => {
+    const getUserData = async () => {
+      try {
+        const res = await axios.get('/api/users/me');
+        setData({
+          id: res.data.data._id,
+          username: res.data.data.username
+        });
+      } catch (error: any) {
+        // Not logged in
+      } finally {
+        setLoading(false);
+      }
+    };
+    getUserData();
+  }, []);
+
+  // 2. Logout Function
   const logout = async () => {
     try {
-      await axios.get('/api/users/logout')
-      toast.success("Logout Successful!")
-      router.push('/login')
-
+      await axios.get('/api/users/logout');
+      toast.success("Logout Successful!");
+      setData({ id: "", username: "" });
+      router.push('/login');
     } catch (error: any) {
-      console.log(error.message)
-      toast.error("error during logout")
-
+      toast.error("Error during logout");
     }
-
-  }
-
-  const getUserData = async () => {
-    const res = await axios.get('/api/users/UserInfo')
-    console.log(res.data)
-    setData({
-      id: res.data.data._id, username: res.data.data.username
-    })
-  }
+  };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        {data.username && (
-          <div className="bg-emerald-400 w-120 h-10 rounded-2xl text-white flex justify-center items-center gap-5">
-            <div>
-              User:{data.username}
+    <div className="flex min-h-screen flex-col items-center bg-black text-white relative overflow-x-hidden">
+      
+      {/* Background Ambience */}
+      <div className="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+          <div className="absolute top-[-10%] left-[-10%] w-125 h-125 bg-green-900/20 rounded-full blur-[120px]" />
+          <div className="absolute bottom-[-10%] right-[-10%] w-125 h-125 bg-emerald-900/20 rounded-full blur-[120px]" />
+      </div>
+
+      <main className="w-full max-w-6xl px-4 py-12 flex flex-col items-center gap-12 z-10">
+        
+        {/* --- HERO SECTION --- */}
+        <div className="text-center space-y-6 mt-10">
+            <div className="relative inline-block">
+                <div className="absolute inset-0 blur-2xl bg-emerald-500/20 rounded-full"></div>
+                <Image
+                    className="relative dark:invert drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]"
+                    src="/next.svg"
+                    alt="Next.js logo"
+                    width={180}
+                    height={37}
+                    priority
+                />
+            </div>
+            
+            <h1 className="text-5xl md:text-6xl font-bold tracking-tight">
+                <span className="bg-clip-text text-transparent bg-linear-to-r from-green-400 via-emerald-500 to-teal-500">
+                    Secure. Fast. Modern.
+                </span>
+            </h1>
+            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+                A complete full-stack authentication system built with Next.js 15, Tailwind CSS, and MongoDB. 
+                Experience seamless login, secure sessions, and protected routes.
+            </p>
+        </div>
+
+        {/* --- AUTH STATUS SECTION --- */}
+        <div className="w-full max-w-md mx-auto min-h-50 flex items-center justify-center">
+            {loading ? (
+                <div className="flex items-center gap-3 text-emerald-500 animate-pulse">
+                    <div className="w-3 h-3 bg-emerald-500 rounded-full"></div>
+                    <span className="font-mono">Verifying Session...</span>
+                </div>
+            ) : data.username ? (
+                // LOGGED IN VIEW
+                <div className="w-full bg-white/5 border border-white/10 p-6 rounded-2xl backdrop-blur-md shadow-2xl animate-in fade-in zoom-in duration-300">
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-linear-to-br from-green-400 to-emerald-600 flex items-center justify-center text-lg font-bold">
+                                {data.username[0].toUpperCase()}
+                            </div>
+                            <div>
+                                <h3 className="font-bold text-white">{data.username}</h3>
+                                <p className="text-xs text-green-400">● Active Session</p>
+                            </div>
+                        </div>
+                        <button onClick={logout} className="text-xs text-red-400 hover:text-red-300 transition-colors">
+                            Sign Out
+                        </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        <Link href={`/profile/${data.id}`} className="col-span-2 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium transition-all text-center shadow-lg shadow-emerald-900/20">
+                            Go to Dashboard
+                        </Link>
+                    </div>
+                </div>
+            ) : (
+                // LOGGED OUT VIEW
+                <div className="flex gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <Link href="/login">
+                        <button className="px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-500/20 transition-all hover:scale-105">
+                        Login Now
+                        </button>
+                    </Link>
+                    <Link href="/signup">
+                        <button className="px-8 py-3.5 rounded-xl bg-transparent border border-white/20 text-white hover:bg-white/5 font-bold transition-all hover:scale-105">
+                        Create Account
+                        </button>
+                    </Link>
+                </div>
+            )}
+        </div>
+
+        {/* --- FEATURES GRID --- */}
+        <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+            {/* Feature 1 */}
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-emerald-500/50 transition-colors group">
+                <div className="w-12 h-12 bg-gray-900 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <svg className="w-6 h-6 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <h3 className="text-xl font-bold mb-2 text-white">Secure Auth</h3>
+                <p className="text-gray-400 text-sm">
+                    JWT-based authentication with HTTP-only cookies ensures your users' data stays safe and sessions remain secure.
+                </p>
             </div>
 
-            <div>
-              Id:{data.id}
+            {/* Feature 2 */}
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-emerald-500/50 transition-colors group">
+                <div className="w-12 h-12 bg-gray-900 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <svg className="w-6 h-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <h3 className="text-xl font-bold mb-2 text-white">Blazing Fast</h3>
+                <p className="text-gray-400 text-sm">
+                    Built on Next.js 15 App Router. Server-side rendering delivers content instantly with zero layout shift.
+                </p>
             </div>
-          </div>
-        )}
 
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-
-          <Link href="./signup" className="text-emerald-500">Sign in</Link>
-
-          <button className="bg-emerald-500 rounded-3xl text-white w-25 h-10 hover:bg-emerald-700 transition-all duration-300 font-bold " onClick={logout}>Logout</button>
-          <button className="bg-emerald-500 rounded-3xl text-white w-25 h-10 hover:bg-emerald-700 transition-all duration-300 font-bold " onClick={getUserData}>Get Data</button>
-
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+            {/* Feature 3 */}
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-emerald-500/50 transition-colors group">
+                 <div className="w-12 h-12 bg-gray-900 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <svg className="w-6 h-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                    </svg>
+                </div>
+                <h3 className="text-xl font-bold mb-2 text-white">MongoDB Ready</h3>
+                <p className="text-gray-400 text-sm">
+                    Seamlessly connected to MongoDB using Mongoose. Scalable schema design ready for production apps.
+                </p>
+            </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-39.5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/8 px-5 transition-colors hover:border-transparent hover:bg-black/4 dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-39.5"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* --- TECH STACK STRIP --- */}
+        <div className="w-full pt-10 border-t border-white/10">
+            <p className="text-center text-sm text-gray-500 mb-6 uppercase tracking-widest">Powered By</p>
+            <div className="flex flex-wrap justify-center gap-8 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+                <span className="text-xl font-bold text-white">Next.js 15</span>
+                <span className="text-xl font-bold text-white">Tailwind CSS</span>
+                <span className="text-xl font-bold text-white">TypeScript</span>
+                <span className="text-xl font-bold text-white">Mongoose</span>
+                <span className="text-xl font-bold text-white">React 19</span>
+            </div>
         </div>
+
       </main>
     </div>
   );
