@@ -3,19 +3,19 @@ import mongoose, { model } from "mongoose";
 const userSchema = new mongoose.Schema({
         username:{
             type: String,
-            require: [true,"Please provide a username"],
+            required: [true,"Please provide a username"],
             unique: true 
         },
 
         email:{
             type: String,
-            require: [true,"Please provide an E-mail"],
+            required: [true,"Please provide an E-mail"],
             unique: true 
         },
 
         password:{
             type: String,
-            require: [true,"Please provide a Password"],
+            required: [true,"Please provide a Password"],
         },
 
         isVerified: {

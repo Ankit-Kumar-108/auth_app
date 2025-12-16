@@ -1,9 +1,53 @@
+"use client"
+import axios from "axios";
+import Link from "next/link";
+import toast from "react-hot-toast";
 import Image from "next/image";
+import React from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function Home() {
+
+  const router = useRouter()
+  const [data, setData] = useState({ id: "", username: "" })
+  const logout = async () => {
+    try {
+      await axios.get('/api/users/logout')
+      toast.success("Logout Successful!")
+      router.push('/login')
+
+    } catch (error: any) {
+      console.log(error.message)
+      toast.error("error during logout")
+
+    }
+
+  }
+
+  const getUserData = async () => {
+    const res = await axios.get('/api/users/UserInfo')
+    console.log(res.data)
+    setData({
+      id: res.data.data._id, username: res.data.data.username
+    })
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+        {data.username && (
+          <div className="bg-emerald-400 w-120 h-10 rounded-2xl text-white flex justify-center items-center gap-5">
+            <div>
+              User:{data.username}
+            </div>
+
+            <div>
+              Id:{data.id}
+            </div>
+          </div>
+        )}
+
         <Image
           className="dark:invert"
           src="/next.svg"
@@ -16,7 +60,12 @@ export default function Home() {
           <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
             To get started, edit the page.tsx file.
           </h1>
-          <a href="./signup" className="text-emerald-500">Sign in</a>
+
+          <Link href="./signup" className="text-emerald-500">Sign in</Link>
+
+          <button className="bg-emerald-500 rounded-3xl text-white w-25 h-10 hover:bg-emerald-700 transition-all duration-300 font-bold " onClick={logout}>Logout</button>
+          <button className="bg-emerald-500 rounded-3xl text-white w-25 h-10 hover:bg-emerald-700 transition-all duration-300 font-bold " onClick={getUserData}>Get Data</button>
+
           <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
             Looking for a starting point or more instructions? Head over to{" "}
             <a
