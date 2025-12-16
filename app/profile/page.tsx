@@ -7,7 +7,11 @@ import { useRouter } from "next/navigation";
 
 export default function ProfilePage() {
     const router = useRouter();
-    const [data, setData] = useState("nothing");
+    const [Data, setData] = useState({
+        forNone: "nothing",
+        id: "",
+        username: ""
+    });
     const [loading, setLoading] = useState(false);
 
     // 1. Function to Logout
@@ -22,13 +26,17 @@ export default function ProfilePage() {
         }
     };
 
-    // 2. Function to Get User Details (ID)
+    // 2. Function to Get User Details (ID and username)
     const getUserDetails = async () => {
         try {
             setLoading(true);
             const res = await axios.get('/api/users/UserInfo');
             console.log(res.data);
-            setData(res.data.data._id); // Assuming your API returns { data: { _id: ... } }
+            setData({
+                forNone: "fetched",
+                username: res.data.data.username,
+                id: res.data.data._id
+            });
         } catch (error: any) {
             console.log(error.message);
             toast.error("Failed to fetch user data");
@@ -36,10 +44,11 @@ export default function ProfilePage() {
             setLoading(false);
         }
 
-        useEffect(() => {
-            getUserDetails()
-        }, [])
     };
+    
+    useEffect(() => {
+        getUserDetails()
+    }, [])
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-linear-to-br from-green-950 via-black to-emerald-950">
@@ -65,13 +74,13 @@ export default function ProfilePage() {
 
                 {/* --- Dynamic Data Display --- */}
                 <div className="w-full mb-6 p-4 bg-gray-900/50 rounded-lg border border-gray-700 text-center">
-                    <p className="text-gray-400 text-sm mb-2">User ID Status:</p>
-                    <h2 className={`font-mono text-lg break-all ${data === "nothing" ? "text-red-400" : "text-green-400"}`}>
-                        {data === "nothing" ? (
+                    <p className="text-gray-400 text-sm mb-2">Username Status: (click username for ID)</p>
+                    <h2 className={`font-mono text-lg break-all ${Data.forNone === "nothing" ? "text-red-400" : "text-green-400"}`}>
+                        {Data.forNone === "nothing" ? (
                             "No Data Fetched"
                         ) : (
-                            <Link href={`/profile/${data}`} className="hover:underline hover:text-emerald-300 transition-colors">
-                                {data}
+                            <Link href={`/profile/${Data.id}`} className="hover:underline hover:text-emerald-300 transition-colors">
+                                {Data.username}
                             </Link>
                         )}
                     </h2>

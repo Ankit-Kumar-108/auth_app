@@ -43,19 +43,41 @@ export default function VerifyEmailPage() {
             {/* Card Container (Glassmorphism) */}
             <div className="relative p-8 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl w-full max-w-md text-center z-10">
                 
-                <h1 className="text-4xl font-bold mb-4 text-transparent bg-clip-text bg-linear-to-r from-green-400 to-emerald-600">
-                    Verify Email
+                <h1 className="text-4xl font-bold mb-2 text-transparent bg-clip-text bg-linear-to-r from-green-400 to-emerald-600">
+                    Verify Email 
                 </h1>
 
+                {/* --- UPDATED H3 DESIGN --- */}
+                {/* Only show this instruction if not yet verified to keep UI clean */}
+                {!verified && (
+                    <div className="mb-6 px-4">
+                        <div className="flex flex-col items-center justify-center space-y-2">
+                             {/* Optional Icon */}
+                             <div className="p-2 bg-white/5 rounded-full mb-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-emerald-400">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                                </svg>
+                             </div>
+                            
+                            <h3 className="text-gray-300 font-medium text-sm leading-relaxed">
+                                Please check your inbox for the verification link.
+                                <span className="block text-xs text-gray-500 mt-1 font-light">
+                                    (If not found, please check your spam folder)
+                                </span>
+                            </h3>
+                        </div>
+                    </div>
+                )}
+
                 {/* Display Token (Styled for Dark Mode) */}
-                <h2 className={`p-2 rounded mb-6 text-sm break-all border ${token ? 'bg-gray-900/50 border-gray-700 text-gray-400' : 'bg-red-900/20 border-red-500/20 text-red-400'}`}>
-                    {token ? `Token found` : "No token found"}
-                </h2>
+                <div className={`p-2 rounded mb-8 text-xs font-mono break-all border transition-all duration-300 ${token ? 'bg-emerald-900/20 border-emerald-500/20 text-emerald-400/80' : 'bg-red-900/10 border-red-500/10 text-red-400/50'}`}>
+                    {token ? `Token: ${token}` : "No token detected"}
+                </div>
 
                 {/* --- STATE: VERIFIED --- */}
                 {verified && (
                     <div className="flex flex-col items-center animate-pulse-slow">
-                        <div className="mb-4 p-3 rounded-full bg-green-500/20 text-green-400">
+                        <div className="mb-4 p-3 rounded-full bg-green-500/20 text-green-400 shadow-[0_0_15px_rgba(74,222,128,0.3)]">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-12 h-12">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
@@ -65,7 +87,7 @@ export default function VerifyEmailPage() {
                         </h2>
                         <Link
                             href="/login"
-                            className="w-full py-3 px-6 bg-emerald-600 text-white rounded-lg font-semibold shadow-lg hover:bg-emerald-700 hover:scale-[1.02] transition-all duration-300"
+                            className="w-full py-3 px-6 bg-emerald-600 text-white rounded-lg font-semibold shadow-lg hover:bg-emerald-500 hover:shadow-emerald-500/20 hover:scale-[1.02] transition-all duration-300 block"
                         >
                             Login Now
                         </Link>
@@ -93,7 +115,7 @@ export default function VerifyEmailPage() {
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
-                        <p className="text-gray-300 animate-pulse">Verifying your email...</p>
+                        <p className="text-gray-300 animate-pulse text-sm">Verifying your email...</p>
                     </div>
                 )}
             </div>

@@ -23,10 +23,10 @@ export default function SignUpPage() {
             setloading(true)
             const response = await axios.post("/api/users/signup", user)
             console.log("Sign Up success", response.data)
-            toast.success("SignUp done now Login! | Redirecting")
+            toast.success("SignUp done now Verify Your E-mail! | Redirecting")
 
             setTimeout(() => {
-                router.push("/login")
+                router.push("/verifyemail")
             }, 1000);
 
         } catch (error: any) {

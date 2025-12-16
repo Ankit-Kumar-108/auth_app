@@ -15,7 +15,7 @@ export default function Home() {
   useEffect(() => {
     const getUserData = async () => {
       try {
-        const res = await axios.get('/api/users/me');
+        const res = await axios.get('/api/users/UserInfo');
         setData({
           id: res.data.data._id,
           username: res.data.data.username
@@ -103,7 +103,7 @@ export default function Home() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
-                        <Link href={`/profile/${data.id}`} className="col-span-2 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium transition-all text-center shadow-lg shadow-emerald-900/20">
+                        <Link href={`/profile`} className="col-span-2 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium transition-all text-center shadow-lg shadow-emerald-900/20">
                             Go to Dashboard
                         </Link>
                     </div>
