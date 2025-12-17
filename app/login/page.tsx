@@ -124,6 +124,9 @@ export default function LoginPage() {
                 </form>
 
                 {/* Footer Link */}
+                <Link href={'/forgotPassword'} className="text-green-400 hover:text-green-300 duration-300 transition-all hover:underline flex justify-end pt-1">
+                    Forgotten Password?
+                </Link>
                 <div className="mt-8 text-center text-sm text-gray-400">
                     Don't Have an account?{" "}
                     <Link href="/signup" className="text-green-400 hover:text-green-300 font-medium hover:underline transition-all">

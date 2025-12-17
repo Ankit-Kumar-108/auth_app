@@ -25,7 +25,7 @@ export const sendMail = async ({ email, emailType, userId }: any) => {
             from: 'ankit.education86@gmail.com',
             to: email,
             subject: emailType === "VERIFY" ? "Verify Your Email" : "Reset Your Password", // Fixed typo
-            html: `<p>Click <a href="${process.env.domain}/${emailType === "VERIFY" ? "verifyemail" : "resetpassword"}?token=${hashedToken}">here</a> to ${emailType === "VERIFY" ? "verify your email" : "reset your password"}</p>`
+            html: `<p>Click <a href="${process.env.domain}/${emailType === "VERIFY" ? "verifyemail" : "resetPassword"}?token=${hashedToken}">here</a> to ${emailType === "VERIFY" ? "verify your email" : "reset your password"}</p>`
         }
 
         const mailResponse = await transport.sendMail(mailOptions)
